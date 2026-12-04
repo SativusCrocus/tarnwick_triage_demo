@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+  <title id="title">Tarnwick — Sales Inbox Triage</title>
+  <desc id="desc">A sales operations prototype for qualifying, prioritising and routing commercial HVAC enquiries.</desc>
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#102A37"/>
+      <stop offset="1" stop-color="#0A4A51"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#60D5C0"/>
+      <stop offset="1" stop-color="#B8F3D7"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#80CBC5" stroke-opacity=".08"/>
+    </pattern>
+    <radialGradient id="glow">
+      <stop stop-color="#179A91" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#179A91" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clip"><rect width="1200" height="400" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="400" fill="url(#base)"/>
+    <rect x="720" width="480" height="400" fill="url(#grid)"/>
+    <ellipse cx="1012" cy="186" rx="320" ry="280" fill="url(#glow)"/>
+    <rect x="59" y="51" width="37" height="37" rx="10" fill="#68DCC5"/>
+    <path d="M68 62h19M77.5 62v17M70 75l7.5-7.5L85 75" fill="none" stroke="#103C40" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="112" y="75" fill="#D0EEE8" font-size="17" font-weight="600" letter-spacing="2.5" font-family="Arial, Helvetica, sans-serif">TARNWICK CLIMATE SERVICES</text>
+    <rect x="60" y="114" width="174" height="28" rx="14" fill="#67D6BF" fill-opacity=".12" stroke="#67D6BF" stroke-opacity=".6"/>
+    <circle cx="76" cy="128" r="4" fill="#8EEBD4"/>
+    <text x="87" y="132.5" fill="#B1F0DE" font-size="11" font-weight="700" letter-spacing="1.2" font-family="Arial, Helvetica, sans-serif">PROOF OF CONCEPT</text>
+    <text x="59" y="204" fill="#FFFFFF" font-size="50" font-weight="700" letter-spacing="-1.7" font-family="Arial, Helvetica, sans-serif">Sales inbox triage.</text>
+    <text x="59" y="263" fill="url(#signal)" font-size="50" font-weight="700" letter-spacing="-1.7" font-family="Arial, Helvetica, sans-serif">Enquiries, directed.</text>
+    <text x="62" y="308" fill="#BAD8DD" font-size="19" font-family="Arial, Helvetica, sans-serif">AI-assisted classification and rules-based routing</text>
+    <text x="62" y="335" fill="#BAD8DD" font-size="19" font-family="Arial, Helvetica, sans-serif">for commercial HVAC sales operations.</text>
+    <g transform="translate(778 54)" font-family="Arial, Helvetica, sans-serif">
+      <rect width="355" height="292" rx="18" fill="#092F39" fill-opacity=".82" stroke="#7DDCCB" stroke-opacity=".24"/>
+      <text x="25" y="32" fill="#91BFC2" font-size="11" font-weight="700" letter-spacing="1.7">ENQUIRY PIPELINE</text>
+      <g transform="translate(25 46)">
+        <rect width="305" height="59" rx="9" fill="#153E48" stroke="#4D7C80" stroke-opacity=".6"/>
+        <rect x="13" y="12" width="35" height="35" rx="8" fill="#23515A"/>
+        <rect x="21" y="22" width="19" height="15" rx="2" fill="none" stroke="#B1E8DE" stroke-width="1.7"/>
+        <path d="m21 24 9.5 7 9.5-7" fill="none" stroke="#B1E8DE" stroke-width="1.7" stroke-linejoin="round"/>
+        <text x="60" y="24" fill="#F1FAF9" font-size="15" font-weight="700">Capture</text>
+        <text x="60" y="42" fill="#A1C6CA" font-size="12">Mailbox · Web · Reception</text>
+        <circle cx="284" cy="29.5" r="4" fill="#8EEBD4"/>
+      </g>
+      <path d="M177 106v15" stroke="#6ABBAF" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <g transform="translate(25 122)">
+        <rect width="305" height="59" rx="9" fill="#153E48" stroke="#4D7C80" stroke-opacity=".6"/>
+        <rect x="13" y="12" width="35" height="35" rx="8" fill="#23515A"/>
+        <path d="M21 23h19M25 30h11M28 37h5" stroke="#B1E8DE" stroke-width="2" stroke-linecap="round"/>
+        <text x="60" y="24" fill="#F1FAF9" font-size="15" font-weight="700">Qualify</text>
+        <text x="60" y="42" fill="#A1C6CA" font-size="12">Intent · Scope · Geography</text>
+        <circle cx="284" cy="29.5" r="4" fill="#8EEBD4"/>
+      </g>
+      <path d="M177 182v15" stroke="#6ABBAF" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <g transform="translate(25 198)">
+        <rect width="305" height="69" rx="9" fill="#174D4B" stroke="#72DAC3" stroke-opacity=".65"/>
+        <rect x="13" y="17" width="35" height="35" rx="8" fill="#28665E"/>
+        <path d="m23 35 6 6 11-14" fill="none" stroke="#ADF6D8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="60" y="28" fill="#F1FAF9" font-size="15" font-weight="700">Route with confidence</text>
+        <text x="60" y="47" fill="#B4DCD4" font-size="12">Estimator or human review</text>
+        <circle cx="284" cy="34.5" r="4" fill="#8EEBD4"/>
+      </g>
+    </g>
+    <path d="M60 373H1140" stroke="#A2D6CC" stroke-opacity=".18"/>
+  </g>
+</svg>
