@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarnwick Climate Services — AI Sales Inbox Triage Prototype</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --primary: #0f4c5c;
+      --primary-light: #e6f2f5;
+      --accent: #0f766e;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --muted: #52606d;
+      --text: #1f2933;
+      --border: #d9e2ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    .btn {
+      background: #14b8a6;
+      color: #042f2e;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #2dd4bf; }
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px 24px 40px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--primary); margin: 4px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fbfcfd;
+    }
+    .panel-head h2 { margin: 0; font-size: 15px; color: var(--primary); }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .inbox-list { max-height: 620px; overflow-y: auto; }
+    .msg-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .msg-row:hover { background: #f8fafc; }
+    .msg-row.selected { background: var(--primary-light); border-left: 4px solid var(--primary); }
+    .msg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .msg-sender { font-weight: 700; font-size: 13.5px; }
+    .msg-subj { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+    .msg-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-green { background: #d1fae5; color: #065f46; }
+    .b-blue { background: #dbeafe; color: #1e40af; }
+    .b-amber { background: var(--warn-bg); color: var(--warn); }
+    .b-red { background: var(--danger-bg); color: var(--danger); }
+    .b-grey { background: #e2e8f0; color: #475569; }
+
+    .detail-body { padding: 16px; }
+    .detail-section { margin-bottom: 16px; }
+    .detail-section h3 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .kv strong { color: var(--primary); }
+    pre.box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      margin: 0;
+      color: #1e293b;
+    }
+    .sms-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #064e3b;
+      font-weight: 500;
+    }
+    .tester {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .tester h2 { margin: 0 0 10px; font-size: 15px; color: var(--primary); }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tarnwick Climate Services — AI Sales Inbox Triage &amp; Routing Prototype</h1>
+      <p>Leeds HQ (60-Mile Radius) &bull; Microsoft 365 + Website Form + Reception Notes &bull; &lt;1hr SLA (OOH-Safe)</p>
+    </div>
+    <button class="btn" onclick="runTriageAll()">Run AI Triage Pipeline</button>
+  </header>
+
+  <div class="container">
+    <div class="kpi-grid" id="kpis"></div>
+
+    <div class="layout">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Incoming Sales Mailbox (12 Sample Messages)</h2>
+          <div class="filters" id="filters"></div>
+        </div>
+        <div class="inbox-list" id="inboxList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>AI Triage Decision, Acknowledgement &amp; Estimator Alert</h2>
+        </div>
+        <div class="detail-body" id="detailPane">
+          <p style="color: var(--muted);">Select any message on the left to inspect its structured extraction, Leeds 60-mile check, estimator routing, 1-hour acknowledgement email, and SMS alert.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tester">
+      <h2>Live Test Sandbox — Simulate Any New Tarnwick Enquiry</h2>
+      <div class="form-grid">
+        <input id="tName" placeholder="Sender name (e.g. Sarah Bell)" value="Sarah Bell">
+        <input id="tEmail" placeholder="Sender email" value="sarah@bradfordmills.co.uk">
+        <select id="tChannel">
+          <option value="shared_mailbox">Shared Sales Mailbox (M365)</option>
+          <option value="website_form">Website Contact Form</option>
+          <option value="reception_phone">Reception Phone Note</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <input id="tSubj" placeholder="Subject" value="New office air conditioning quote — Bradford BD1 5AA" style="grid-column: span 2;">
+        <select id="tTime">
+          <option value="2026-12-04T11:30:00">Office Hours (11:30)</option>
+          <option value="2026-12-04T20:15:00">Out of Hours (20:15)</option>
+        </select>
+      </div>
+      <textarea id="tBody" placeholder="Message body...">Hi, we are renovating our Bradford office (BD1 5AA) and need a quote for a multi-zone air conditioning system, budget around £14,000. Thanks!</textarea>
+      <div style="margin-top: 10px; display: flex; gap: 10px; align-items: center;">
+        <button class="btn" onclick="testCustom()">Classify &amp; Add to Inbox</button>
+        <span style="font-size: 12px; color: var(--muted);">Runs the exact same Haversine 60-mile check, estimator routing, and OOH-safe acknowledgement logic.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LEEDS = [53.8008, -1.5491];
+    const COORDS = {
+      LS:[53.8008,-1.5491], BD:[53.7950,-1.7594], WF:[53.6833,-1.4977], HD:[53.6458,-1.7850],
+      HX:[53.7248,-1.8658], HG:[53.9921,-1.5418], YO:[53.9591,-1.0815], S:[53.3811,-1.4701],
+      DN:[53.5228,-1.1285], HU:[53.7676,-0.3274], M:[53.4808,-2.2426], DL:[54.5236,-1.5597],
+      NE:[54.9783,-1.6178], B:[52.4862,-1.8904], EC:[51.5155,-0.0922], SW:[51.4975,-0.1357],
+      BS:[51.4545,-2.5879], EH:[55.9533,-3.1883]
+    };
+
+    function haversine(a, b) {
+      const R = 3958.8, toRad = d => d * Math.PI / 180;
+      const dLat = toRad(b[0]-a[0]), dLon = toRad(b[1]-a[1]);
+      const x = Math.sin(dLat/2)**2 + Math.cos(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.sin(dLon/2)**2;
+      return Math.round(R * 2 * Math.asin(Math.sqrt(x)) * 10) / 10;
+    }
+
+    function extractPostcode(txt) {
+      const m = txt.toUpperCase().match(/\b([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b/);
+      if (m) return m[1].replace(/\s+/, ' ');
+      const m2 = txt.toUpperCase().match(/\b(LS|BD|WF|HD|HX|HG|YO|DN|HU|DL|NE|EC|SW|BS|EH)\d{1,2}\b/);
+      return m2 ? m2[0] : null;
+    }
+
+    function distFromLeeds(pc) {
+      if (!pc) return null;
+      const p = pc.match(/^([A-Z]{1,2})/);
+      return (p && COORDS[p[1]]) ? haversine(LEEDS, COORDS[p[1]]) : null;
+    }
+
+    function extractBudget(txt) {
+      const low = txt.toLowerCase();
+      const mk = low.match(/£\s*(\d+(?:\.\d+)?)\s*k\b/);
+      if (mk) return Math.round(parseFloat(mk[1]) * 1000);
+      const mn = low.match(/£\s*(\d{1,3}(?:,\d{3})+|\d{3,6})\b/);
+      return mn ? parseInt(mn[1].replace(/,/g, ''), 10) : null;
+    }
+
+    function classify(msg) {
+      const text = msg.subject + "\n" + msg.body;
+      const low = text.toLowerCase();
+      const first = msg.sender_name.split(' ')[0];
+
+      if (/unsubscribe|trade price list|special offer|wholesale|catalog|supplier discount/.test(low))
+        return { ...msg, category: "supplier_marketing", badge: "b-grey", assignee: "Auto-Archive (Marketing)", confidence: 0.96, pc: null, dist: null, inArea: null, ack: null, sms: null, review: false };
+      if (/applying for|my cv|curriculum vitae|job application|looking for a role/.test(low))
+        return { ...msg, category: "job_application", badge: "b-grey", assignee: "HR / Admin Folder", confidence: 0.95, pc: null, dist: null, inArea: null, ack: null, sms: null, review: false };
+      if (/tender alert|contracts finder|framework notice|bid portal|procurement alert/.test(low))
+        return { ...msg, category: "tender_alert", badge: "b-grey", assignee: "Callum Hughes (Tenders Folder)", confidence: 0.92, pc: null, dist: null, inArea: null, ack: null, sms: null, review: false };
+      if (/existing maintenance contract|contract ref|fault code|unit you installed|call out|service contract/.test(low)) {
+        const pc = extractPostcode(text);
+        return {
+          ...msg, category: "existing_service_call", badge: "b-blue", assignee: "Service Desk", confidence: 0.93,
+          pc, dist: distFromLeeds(pc), inArea: true, review: false,
+          ack: `Hi ${first},\n\nThank you for contacting Tarnwick Climate Services. We have passed your service request straight to our Service Desk team so they can assist you as quickly as possible.\n\nBest regards,\nTarnwick Climate Services`,
+          sms: null
+        };
+      }
+
+      const pc = extractPostcode(text);
+      const dist = distFromLeeds(pc);
+      const inArea = dist !== null ? dist <= 60 : null;
+      const budget = extractBudget(text);
+      const smallSig = /single split|one ac unit|small office|minor repair|under £5|treatment room|small job/.test(low);
+      const largeSig = /design and build|design & build|full fit-out|warehouse|3-storey|chiller|ahu|vrf|multi-zone|heat pump/.test(low);
+      const valueBand = /under\s*£\s*5(?:,000|k)?\b/.test(low) ? "under_5k" : (budget !== null ? (budget < 5000 ? "under_5k" : "5k_plus") : (smallSig && !largeSig ? "under_5k" : (largeSig ? "5k_plus" : "unknown")));
+      const hasAC = /air conditioning|air con|a\/c|split unit|vrf|cooling/.test(low);
+      const hasVH = /ventilation|heating|boiler|heat pump|ahu|ductwork|design and build|design & build|extraction/.test(low);
+      const discipline = (hasAC && hasVH) ? "mixed" : (hasAC ? "air_conditioning" : (hasVH ? "ventilation_heating_db" : "unknown"));
+
+      const missing = [];
+      if (!pc) missing.push("site postcode");
+      if (discipline === "unknown") missing.push("system type (AC, heating, or ventilation)");
+      if (valueBand === "unknown") missing.push("approximate project scale");
+
+      if (inArea === false) {
+        return {
+          ...msg, category: "genuine_enquiry (out of area)", badge: "b-red", assignee: "Auto-Declined (>60mi Leeds)",
+          confidence: 0.94, pc, dist, inArea: false, discipline, valueBand, budget, review: false, missing,
+          ack: `Hi ${first},\n\nThank you for contacting Tarnwick Climate Services. Unfortunately, our engineering teams only cover commercial sites within 60 miles of Leeds, and ${pc} falls outside our operating area.\n\nWe wish you every success with the project.\n\nBest regards,\nTarnwick Climate Services`,
+          sms: null
+        };
+      }
+
+      let assignee = "Callum Hughes", conf = 0.90, review = false, reason = null;
+      if (valueBand === "under_5k") assignee = "Jo Parfitt";
+      else if (discipline === "air_conditioning" && valueBand === "5k_plus") assignee = "Dana Whitlock";
+      else if ((discipline === "ventilation_heating_db" || discipline === "mixed") && valueBand === "5k_plus") assignee = "Marek Zielinski";
+      else { assignee = "Callum Hughes"; conf = 0.62; review = true; reason = "Ambiguous scope or missing details (" + missing.join(", ") + ")"; }
+
+      if (!pc && !review) { assignee = "Callum Hughes"; conf = 0.72; review = true; reason = "Missing postcode — cannot verify 60-mile Leeds radius"; }
+
+      const hour = new Date(msg.received_at).getHours();
+      const ooh = hour < 8 || hour >= 17;
+      const oohLine = ooh
+        ? "As your message arrived outside our standard office hours, the team will review it first thing on the next working day."
+        : `Your enquiry has been logged with ${assignee === "Callum Hughes" ? "our estimating team" : assignee}, who will follow up with you directly.`;
+      const missPrompt = missing.length ? ` To help us prepare an accurate estimate faster, feel free to reply with your ${missing.join(" and ")}.` : "";
+
+      const ack = `Hi ${first},\n\nThank you for contacting Tarnwick Climate Services regarding "${msg.subject}". ${oohLine}${missPrompt}\n\nPlease note we will confirm any next steps or site survey availability once an estimator has reviewed your requirements.\n\nBest regards,\nTarnwick Climate Services | Leeds`;
+      const sms = `TARNWICK NEW LEAD -> ${assignee}: ${msg.sender_name} (${pc || 'Postcode TBC'}) | ${discipline.replace(/_/g, ' ')} | ${valueBand.replace(/_/g, ' ')} | ${msg.sender_phone || msg.sender_email} | Ref ${msg.id}`;
+
+      return { ...msg, category: "genuine_enquiry", badge: review ? "b-amber" : "b-green", assignee, confidence: conf, pc, dist, inArea, discipline, valueBand, budget, review, reason, missing, ack, sms, ooh };
+    }
+
+    let messages = [
+      { id:"ENQ-001", channel:"shared_mailbox", received_at:"2026-12-04T09:12:00", sender_name:"Rachel Green", sender_email:"r.green@airedalelegal.co.uk", sender_phone:"0113 496 0211", subject:"Quote for VRF air conditioning across 3-storey Leeds office", body:"Hi, we are refurbishing our 3-storey office in Leeds (LS1 4AP) and need a quote for a new VRF air conditioning system. Budget is around £38,000." },
+      { id:"ENQ-002", channel:"website_form", received_at:"2026-12-04T09:25:00", sender_name:"Tom Hargreaves", sender_email:"tom@yorkshirecoldstore.co.uk", sender_phone:"01924 555 812", subject:"Warehouse ventilation and heating design & build — Wakefield", body:"We are fitting out a new commercial distribution warehouse at WF2 7AA and need full design and build for ventilation, ductwork, and warm-air heating. Anticipated spend £85k." },
+      { id:"ENQ-003", channel:"reception_phone", received_at:"2026-12-04T10:05:00", sender_name:"Priya Patel", sender_email:"priya@keighleydental.co.uk", sender_phone:"01535 601 442", subject:"Phone note: Single split AC unit for treatment room (BD21 3AA)", body:"Reception note: Priya called asking for a quote on a single split air conditioning unit for one small treatment room in Keighley (BD21 3AA). Expecting under £5,000 (around £2,800)." },
+      { id:"ENQ-004", channel:"shared_mailbox", received_at:"2026-12-04T10:18:00", sender_name:"Dave Miller", sender_email:"dmiller@northgatehotels.co.uk", sender_phone:"01904 441 900", subject:"URGENT: Fault code E4 on rooftop chiller — existing maintenance contract", body:"Hi team, our rooftop chiller at York (YO1 6GA) is showing fault code E4. We are on an existing maintenance contract (Contract Ref TC-4412). Please send an engineer." },
+      { id:"ENQ-005", channel:"website_form", received_at:"2026-12-04T10:40:00", sender_name:"Claire Jenkins", sender_email:"c.jenkins@thamesfitout.co.uk", sender_phone:"020 7946 0881", subject:"Air conditioning installation for retail unit in London EC2V 6DN", body:"Looking for commercial air conditioning quotes for a retail fit-out at EC2V 6DN, budget £25,000." },
+      { id:"ENQ-006", channel:"shared_mailbox", received_at:"2026-12-04T11:02:00", sender_name:"HVAC Wholesale Direct", sender_email:"promo@hvacwholesaledirect.co.uk", sender_phone:"", subject:"December Trade Price List — 15% Special Offer on Copper Pipe!", body:"Check out our winter wholesale catalog and supplier discount. Click here to unsubscribe." },
+      { id:"ENQ-007", channel:"shared_mailbox", received_at:"2026-12-04T11:15:00", sender_name:"Contracts Finder Alerts", sender_email:"alerts@contractsfinder.gov.uk", sender_phone:"", subject:"Tender Alert: Yorkshire NHS Trust Mechanical & HVAC Framework Notice", body:"New procurement alert published on the bid portal for HVAC maintenance framework." },
+      { id:"ENQ-008", channel:"shared_mailbox", received_at:"2026-12-04T11:30:00", sender_name:"Ben Dawson", sender_email:"bendawson99@gmail.com", sender_phone:"07700 900 412", subject:"Applying for Trainee HVAC Engineer — My CV attached", body:"Hello, I am looking for a role as a trainee engineer and have attached my CV." },
+      { id:"ENQ-009", channel:"shared_mailbox", received_at:"2026-12-04T20:45:00", sender_name:"Hannah Brooks", sender_email:"hannah@harrogateclinic.co.uk", sender_phone:"01423 502 119", subject:"Server room cooling replacement — Harrogate HG1 2AA", body:"Hi, our clinic server room cooling air conditioning needs replacing. Two dual-redundancy units, budget around £9,500 at HG1 2AA. Sending out of hours." },
+      { id:"ENQ-010", channel:"website_form", received_at:"2026-12-04T12:10:00", sender_name:"Gareth Evans", sender_email:"gevans@penninelogistics.co.uk", sender_phone:"01484 881 200", subject:"Need help with climate control for our depot", body:"Hi, we are expanding our depot and need advice on sorting out the temperature and airflow. Please call me to discuss." },
+      { id:"ENQ-011", channel:"reception_phone", received_at:"2026-12-04T13:20:00", sender_name:"Mark Robinson", sender_email:"mark@sheffieldbistro.co.uk", sender_phone:"0114 270 3310", subject:"Phone note: Kitchen extraction & air handling upgrade (S1 2BJ)", body:"Reception note: Mark at Sheffield Bistro (S1 2BJ) wants a quote for new kitchen extraction and ventilation ductwork. Full fit-out around £18,000." },
+      { id:"ENQ-012", channel:"shared_mailbox", received_at:"2026-12-04T14:05:00", sender_name:"Sophie Turner", sender_email:"sturner@tynesidehub.co.uk", sender_phone:"0191 555 2100", subject:"Office heating & heat pump upgrade — Newcastle NE1 4ST", body:"We need a commercial heat pump and heating system quote for our Newcastle offices (NE1 4ST), approx £42,000." }
+    ];
+
+    let processed = [], activeFilter = "all", selectedId = "ENQ-001";
+
+    function runTriageAll() {
+      processed = messages.map(classify);
+      render();
+    }
+
+    function testCustom() {
+      const id = "ENQ-0" + (messages.length + 1);
+      messages.unshift({
+        id, channel: document.getElementById("tChannel").value,
+        received_at: document.getElementById("tTime").value,
+        sender_name: document.getElementById("tName").value || "Test Client",
+        sender_email: document.getElementById("tEmail").value || "client@example.co.uk",
+        sender_phone: "0113 555 0199",
+        subject: document.getElementById("tSubj").value,
+        body: document.getElementById("tBody").value
+      });
+      selectedId = id;
+      runTriageAll();
+    }
+
+    function render() {
+      const genuine = processed.filter(p => p.category === "genuine_enquiry").length;
+      const ooa = processed.filter(p => p.inArea === false).length;
+      const svc = processed.filter(p => p.category === "existing_service_call").length;
+      const noise = processed.filter(p => ["supplier_marketing","job_application","tender_alert"].includes(p.category)).length;
+
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Genuine In-Area Leads</div><div class="kpi-val">${genuine}</div><div class="kpi-sub">Routed to Dana, Marek, Jo, or Callum</div></div>
+        <div class="kpi"><div class="kpi-label">Acknowledgement SLA</div><div class="kpi-val">&lt; 2 mins</div><div class="kpi-sub">Down from 2–3 days (OOH-safe)</div></div>
+        <div class="kpi"><div class="kpi-label">Noise &amp; Out-of-Area Cleared</div><div class="kpi-val">${noise + ooa}</div><div class="kpi-sub">${noise} noise archived &bull; ${ooa} polite &gt;60mi declines</div></div>
+        <div class="kpi"><div class="kpi-label">Service Desk Redirects</div><div class="kpi-val">${svc}</div><div class="kpi-sub">Existing client calls routed off sales</div></div>
+      `;
+
+      const filterDefs = [["all","All"],["genuine","Genuine Leads"],["review","Needs Review"],["other","Noise / Service / >60mi"]];
+      document.getElementById("filters").innerHTML = filterDefs.map(([k,l]) =>
+        `<button class="chip ${activeFilter===k?'active':''}" onclick="activeFilter='${k}';render()">${l}</button>`
+      ).join("");
+
+      const filtered = processed.filter(p => {
+        if (activeFilter === "genuine") return p.category === "genuine_enquiry";
+        if (activeFilter === "review") return p.review;
+        if (activeFilter === "other") return p.category !== "genuine_enquiry";
+        return true;
+      });
+
+      document.getElementById("inboxList").innerHTML = filtered.map(p => `
+        <div class="msg-row ${p.id===selectedId?'selected':''}" onclick="selectedId='${p.id}';render()">
+          <div class="msg-top">
+            <span class="msg-sender">${p.sender_name} <span style="font-weight:400;color:var(--muted);">(${p.id})</span></span>
+            <span class="badge ${p.badge}">${p.assignee}</span>
+          </div>
+          <div class="msg-subj">${p.subject}</div>
+          <div class="msg-meta">
+            <span>Channel: ${p.channel.replace('_',' ')}</span>
+            <span>&bull;</span>
+            <span>${p.pc ? p.pc + ' (' + p.dist + ' mi)' : 'No postcode'}</span>
+            <span>&bull;</span>
+            <span>Conf: ${Math.round(p.confidence*100)}%</span>
+          </div>
+        </div>
+      `).join("");
+
+      const cur = processed.find(p => p.id === selectedId) || filtered[0];
+      if (!cur) return;
+      document.getElementById("detailPane").innerHTML = `
+        <div class="detail-section">
+          <h3>Original Message (${cur.channel.replace('_',' ')} &bull; ${cur.received_at.replace('T',' ')})</h3>
+          <pre class="box">From: ${cur.sender_name} &lt;${cur.sender_email}&gt;\nSubject: ${cur.subject}\n\n${cur.body}</pre>
+        </div>
+        <div class="detail-section">
+          <h3>Structured Extraction &amp; Routing Decision</h3>
+          <div class="kv-grid">
+            <div class="kv"><strong>Category:</strong> ${cur.category}</div>
+            <div class="kv"><strong>Assigned To:</strong> ${cur.assignee}</div>
+            <div class="kv"><strong>Postcode / Distance:</strong> ${cur.pc ? cur.pc + ' (' + cur.dist + ' mi from Leeds)' : 'Not provided'}</div>
+            <div class="kv"><strong>Value Band:</strong> ${cur.valueBand || 'N/A'} ${cur.budget ? '(£'+cur.budget.toLocaleString()+')' : ''}</div>
+            <div class="kv"><strong>Discipline:</strong> ${cur.discipline || 'N/A'}</div>
+            <div class="kv"><strong>Confidence:</strong> ${Math.round(cur.confidence*100)}% ${cur.review ? '(Human Review)' : '(Auto)'}</div>
+          </div>
+          ${cur.reason ? `<p style="color:var(--warn);font-size:12.5px;margin:8px 0 0;"><strong>Review Trigger:</strong> ${cur.reason}</p>` : ''}
+        </div>
+        ${cur.ack ? `<div class="detail-section"><h3>Automated Acknowledgement Email (&lt;1hr SLA${cur.ooh ? ' &bull; Out-of-Hours Safe' : ''})</h3><pre class="box">${cur.ack}</pre></div>` : ''}
+        ${cur.sms ? `<div class="detail-section"><h3>Estimator Mobile SMS Alert</h3><div class="sms-box">${cur.sms}</div></div>` : ''}
+      `;
+    }
+
+    runTriageAll();
+  </script>
+</body>
+</html>

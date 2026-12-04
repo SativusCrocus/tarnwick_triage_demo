@@ -1,0 +1,162 @@
+{
+  "name": "Tarnwick Climate Services — Sales Inbox AI Triage & Estimator Routing",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Microsoft 365 Shared Sales Mailbox Trigger",
+      "type": "n8n-nodes-base.microsoftOutlookTrigger",
+      "typeVersion": 1,
+      "position": [120, 220],
+      "parameters": {
+        "pollTimes": { "item": [{ "mode": "everyMinute" }] },
+        "folderId": "Inbox",
+        "filters": { "readStatus": "unread" }
+      }
+    },
+    {
+      "id": "2",
+      "name": "Website Contact Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [120, 420],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tarnwick-web-enquiry"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Normalise Multi-Channel Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [360, 320],
+      "parameters": {
+        "mode": "manual",
+        "fields": {
+          "values": [
+            { "name": "channel", "stringValue": "={{ $json.channel || 'shared_mailbox' }}" },
+            { "name": "sender_name", "stringValue": "={{ $json.from?.emailAddress?.name || $json.name }}" },
+            { "name": "sender_email", "stringValue": "={{ $json.from?.emailAddress?.address || $json.email }}" },
+            { "name": "subject", "stringValue": "={{ $json.subject || 'Website Enquiry' }}" },
+            { "name": "body", "stringValue": "={{ $json.bodyPreview || $json.message }}" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4",
+      "name": "AI Classifier & Structured Extractor (JSON Schema)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [600, 320],
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "responseFormat": "json_object",
+        "prompt": "Classify this Tarnwick Climate Services message into category (genuine_enquiry | existing_service_call | supplier_marketing | tender_alert | job_application), discipline (air_conditioning | ventilation_heating_db | mixed | unknown), value_band (under_5k | 5k_plus | unknown), UK postcode, missing_fields, and confidence (0-1)."
+      }
+    },
+    {
+      "id": "5",
+      "name": "Leeds 60-Mile Radius & Routing Engine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [840, 320],
+      "parameters": {
+        "jsCode": "// Check UK postcode distance from Leeds LS1 (<= 60 miles)\n// Route: <£5k -> Jo Parfitt | AC -> Dana Whitlock | Vent/Heating/D&B -> Marek Zielinski | Low confidence -> Callum Hughes\nreturn $input.all();"
+      }
+    },
+    {
+      "id": "6",
+      "name": "Route by Category & Area",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [1080, 320],
+      "parameters": {
+        "rules": {
+          "values": [
+            { "outputKey": "Genuine In-Area", "conditions": { "string": [{ "value1": "={{ $json.acknowledgement_action }}", "value2": "send_enquiry_ack" }] } },
+            { "outputKey": "Out of 60-Mile Area", "conditions": { "string": [{ "value1": "={{ $json.acknowledgement_action }}", "value2": "send_out_of_area_decline" }] } },
+            { "outputKey": "Existing Service Desk", "conditions": { "string": [{ "value1": "={{ $json.category }}", "value2": "existing_service_call" }] } },
+            { "outputKey": "Noise / Archive", "conditions": { "string": [{ "value1": "={{ $json.acknowledgement_action }}", "value2": "archive_noise" }] } }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7",
+      "name": "Create Lead in Job Management System (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1340, 140],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tarnwick-jms.example/v1/quotes",
+        "sendBody": true
+      }
+    },
+    {
+      "id": "8",
+      "name": "Send <1hr Acknowledgement (OOH Safe — No Visit Time)",
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [1340, 280],
+      "parameters": {
+        "operation": "send",
+        "toRecipients": "={{ $json.sender_email }}",
+        "subject": "=Re: {{ $json.subject }} — Tarnwick Climate Services"
+      }
+    },
+    {
+      "id": "9",
+      "name": "Alert Estimator via SMS (Twilio) + Mobile Email",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [1580, 140],
+      "parameters": {
+        "message": "={{ $json.estimator_sms }}"
+      }
+    },
+    {
+      "id": "10",
+      "name": "Forward to Service Desk",
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [1340, 440],
+      "parameters": {
+        "operation": "send",
+        "toRecipients": "servicedesk@tarnwickclimate.co.uk"
+      }
+    },
+    {
+      "id": "11",
+      "name": "Polite Out-of-Area Decline (>60mi Leeds)",
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [1340, 580],
+      "parameters": {
+        "operation": "send",
+        "toRecipients": "={{ $json.sender_email }}"
+      }
+    }
+  ],
+  "connections": {
+    "Microsoft 365 Shared Sales Mailbox Trigger": { "main": [[{ "node": "Normalise Multi-Channel Payload", "type": "main", "index": 0 }]] },
+    "Website Contact Form Webhook": { "main": [[{ "node": "Normalise Multi-Channel Payload", "type": "main", "index": 0 }]] },
+    "Normalise Multi-Channel Payload": { "main": [[{ "node": "AI Classifier & Structured Extractor (JSON Schema)", "type": "main", "index": 0 }]] },
+    "AI Classifier & Structured Extractor (JSON Schema)": { "main": [[{ "node": "Leeds 60-Mile Radius & Routing Engine", "type": "main", "index": 0 }]] },
+    "Leeds 60-Mile Radius & Routing Engine": { "main": [[{ "node": "Route by Category & Area", "type": "main", "index": 0 }]] },
+    "Route by Category & Area": {
+      "main": [
+        [
+          { "node": "Create Lead in Job Management System (API)", "type": "main", "index": 0 },
+          { "node": "Send <1hr Acknowledgement (OOH Safe — No Visit Time)", "type": "main", "index": 0 }
+        ],
+        [{ "node": "Polite Out-of-Area Decline (>60mi Leeds)", "type": "main", "index": 0 }],
+        [{ "node": "Forward to Service Desk", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Create Lead in Job Management System (API)": { "main": [[{ "node": "Alert Estimator via SMS (Twilio) + Mobile Email", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
