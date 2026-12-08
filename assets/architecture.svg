@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="390" viewBox="0 0 900 390" role="img" aria-labelledby="title desc">
+  <title id="title">From shared inbox to estimator</title>
+  <desc id="desc">Follow the VRF quote through intake, classification and routing to Dana Whitlock. Service requests, non-sales messages and uncertain enquiries follow separate branches.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #f0f9f8 }
+    .eyebrow { fill: #85e2cf; font-size: 15px; letter-spacing: 2px }
+    .heading { font-size: 30px; font-weight: 650 }
+    .card { fill: #173e49; stroke: #59808a }
+    .label { font-size: 21px; font-weight: 600 }
+    .note { font-size: 15px; fill: #c1d7da }
+    .wire { fill: none; stroke: #629899; stroke-width: 3 }
+    .flow { fill: none; stroke: #8ffadd; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 12 88; animation: travel 4.8s linear infinite }
+    @keyframes travel { from { stroke-dashoffset: 12 } to { stroke-dashoffset: -88 } }
+    @media (prefers-reduced-motion: reduce) { .flow { animation: none; display: none } }
+  </style>
+  <rect width="900" height="390" rx="18" fill="#102d38"/>
+  <text x="32" y="43" class="eyebrow">ENQ-001  /  SHARED MAILBOX</text>
+  <text x="32" y="86" class="heading">From VRF quote request to estimator</text>
+  <path class="wire" d="M155 163H742V257"/>
+  <path class="flow" pathLength="100" d="M155 163H742V257"/>
+  <g class="card">
+    <rect x="32" y="119" width="246" height="88" rx="10"/>
+    <rect x="325" y="119" width="246" height="88" rx="10"/>
+    <rect x="619" y="119" width="246" height="88" rx="10"/>
+    <rect x="619" y="252" width="246" height="88" rx="10" stroke="#87dfc8"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="155" y="155" class="label">Capture</text><text x="155" y="182" class="note">Normalise email fields</text>
+    <text x="448" y="155" class="label">Classify</text><text x="448" y="182" class="note">New sales · air conditioning</text>
+    <text x="742" y="155" class="label">Apply policy</text><text x="742" y="182" class="note">Within radius · £5,000+</text>
+    <text x="742" y="289" class="label">Dana Whitlock</text><text x="742" y="316" class="note">Prepare reply and alert</text>
+  </g>
+  <path class="wire" stroke-dasharray="4 5" d="M448 207V244H36"/>
+  <text x="32" y="279" class="eyebrow">OTHER ROUTES</text>
+  <text x="32" y="309" class="note">Service desk · Non-sales queues · Out-of-area response</text>
+  <text x="32" y="335" class="note">Unclear scope or missing postcode → Human review</text>
+</svg>

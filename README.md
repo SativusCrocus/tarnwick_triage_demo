@@ -40,6 +40,11 @@ The goal is to reduce manual inbox sorting and avoid missed opportunities withou
 
 A proposed multi-channel workflow separates classification from business routing. The local Python engine demonstrates the routing rules; the n8n workflow outlines how they could be connected to live services.
 
+![Animated route for the Leeds VRF enquiry, from shared mailbox to Dana Whitlock and a prepared handoff](./assets/architecture.svg)
+
+<details>
+<summary>View all routing branches</summary>
+
 ```mermaid
 flowchart TD
     A["Microsoft 365 · Website form · Reception"] --> B["Normalise enquiry"]
@@ -67,6 +72,8 @@ flowchart TD
     class J review
     class E,F,H,K,L,M,N,O output
 ```
+
+</details>
 
 ### Routing policy
 
