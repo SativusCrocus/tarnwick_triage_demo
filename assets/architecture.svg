@@ -1,37 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="390" viewBox="0 0 900 390" role="img" aria-labelledby="title desc">
-  <title id="title">From shared inbox to estimator</title>
-  <desc id="desc">Follow the VRF quote through intake, classification and routing to Dana Whitlock. Service requests, non-sales messages and uncertain enquiries follow separate branches.</desc>
-  <style>
-    text { font-family: system-ui, sans-serif; fill: #f0f9f8 }
-    .eyebrow { fill: #85e2cf; font-size: 15px; letter-spacing: 2px }
-    .heading { font-size: 30px; font-weight: 650 }
-    .card { fill: #173e49; stroke: #59808a }
-    .label { font-size: 21px; font-weight: 600 }
-    .note { font-size: 15px; fill: #c1d7da }
-    .wire { fill: none; stroke: #629899; stroke-width: 3 }
-    .flow { fill: none; stroke: #8ffadd; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 12 88; animation: travel 4.8s linear infinite }
-    @keyframes travel { from { stroke-dashoffset: 12 } to { stroke-dashoffset: -88 } }
-    @media (prefers-reduced-motion: reduce) { .flow { animation: none; display: none } }
-  </style>
-  <rect width="900" height="390" rx="18" fill="#102d38"/>
-  <text x="32" y="43" class="eyebrow">ENQ-001  /  SHARED MAILBOX</text>
-  <text x="32" y="86" class="heading">From VRF quote request to estimator</text>
-  <path class="wire" d="M155 163H742V257"/>
-  <path class="flow" pathLength="100" d="M155 163H742V257"/>
-  <g class="card">
-    <rect x="32" y="119" width="246" height="88" rx="10"/>
-    <rect x="325" y="119" width="246" height="88" rx="10"/>
-    <rect x="619" y="119" width="246" height="88" rx="10"/>
-    <rect x="619" y="252" width="246" height="88" rx="10" stroke="#87dfc8"/>
-  </g>
-  <g text-anchor="middle">
-    <text x="155" y="155" class="label">Capture</text><text x="155" y="182" class="note">Normalise email fields</text>
-    <text x="448" y="155" class="label">Classify</text><text x="448" y="182" class="note">New sales · air conditioning</text>
-    <text x="742" y="155" class="label">Apply policy</text><text x="742" y="182" class="note">Within radius · £5,000+</text>
-    <text x="742" y="289" class="label">Dana Whitlock</text><text x="742" y="316" class="note">Prepare reply and alert</text>
-  </g>
-  <path class="wire" stroke-dasharray="4 5" d="M448 207V244H36"/>
-  <text x="32" y="279" class="eyebrow">OTHER ROUTES</text>
-  <text x="32" y="309" class="note">Service desk · Non-sales queues · Out-of-area response</text>
-  <text x="32" y="335" class="note">Unclear scope or missing postcode → Human review</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1120" width="960" height="1120" role="img" aria-labelledby="title desc">
+<title id="title">Tarnwick enquiry routing architecture</title>
+<desc id="desc">Read from top to bottom. All routes are visible. Moving highlights follow each possible branch from intake to its destination.</desc>
+<style>
+text {font-family:DejaVu Sans,Arial,sans-serif;text-anchor:middle;fill:#f0f9f8}
+.label {font-size:20px;font-weight:bold}
+.detail {font-size:16px;fill:#d5e6ec}
+.link {fill:none;stroke:#74a4ab;stroke-width:2}
+.pulse {fill:none;stroke:#93ffe1;stroke-width:4;stroke-linecap:round;stroke-dasharray:12 110;opacity:0;animation:trace 9s linear infinite}
+@keyframes trace {0% {stroke-dashoffset:13;opacity:0} 1% {opacity:1} 12% {stroke-dashoffset:-101;opacity:1} 13%,100% {stroke-dashoffset:-101;opacity:0}}
+@media (prefers-reduced-motion:reduce) {.pulse {display:none}}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#74a4ab"/></marker></defs>
+<rect width="960" height="1120" rx="20" fill="#102d38"/>
+<g id="route-A-B"><path class="link" marker-end="url(#arrow)" d="M480 86V114"/><path class="pulse" pathLength="100" style="animation-delay:0s" d="M480 86V114"/></g>
+<g id="route-B-C"><path class="link" marker-end="url(#arrow)" d="M480 188V216"/><path class="pulse" pathLength="100" style="animation-delay:1s" d="M480 188V216"/></g>
+<g id="route-C-D"><path class="link" marker-end="url(#arrow)" d="M480 290V318"/><path class="pulse" pathLength="100" style="animation-delay:2s" d="M480 290V318"/></g>
+<g id="route-D-E"><path class="link" marker-end="url(#arrow)" d="M340 356H157V436"/><path class="pulse" pathLength="100" style="animation-delay:3s" d="M340 356H157V436"/></g>
+<g id="route-D-F"><path class="link" marker-end="url(#arrow)" d="M620 356H803V436"/><path class="pulse" pathLength="100" style="animation-delay:3s" d="M620 356H803V436"/></g>
+<g id="route-D-G"><path class="link" marker-end="url(#arrow)" d="M480 392V436"/><path class="pulse" pathLength="100" style="animation-delay:3s" d="M480 392V436"/></g>
+<g id="route-G-H"><path class="link" marker-end="url(#arrow)" d="M325 474H305V548H157V576"/><path class="pulse" pathLength="100" style="animation-delay:4s" d="M325 474H305V548H157V576"/></g>
+<g id="route-G-I"><path class="link" marker-end="url(#arrow)" d="M480 510V576"/><path class="pulse" pathLength="100" style="animation-delay:4s" d="M480 510V576"/></g>
+<g id="route-G-J"><path class="link" marker-end="url(#arrow)" d="M635 474H652V548H878V762"/><path class="pulse" pathLength="100" style="animation-delay:4s" d="M635 474H652V548H878V762"/></g>
+<g id="route-I-K"><path class="link" marker-end="url(#arrow)" d="M392 650V683H137V762"/><path class="pulse" pathLength="100" style="animation-delay:5s" d="M392 650V683H137V762"/></g>
+<g id="route-I-L"><path class="link" marker-end="url(#arrow)" d="M437 650V695H365V762"/><path class="pulse" pathLength="100" style="animation-delay:5s" d="M437 650V695H365V762"/></g>
+<g id="route-I-M"><path class="link" marker-end="url(#arrow)" d="M525 650V695H591V762"/><path class="pulse" pathLength="100" style="animation-delay:5s" d="M525 650V695H591V762"/></g>
+<g id="route-I-J"><path class="link" marker-end="url(#arrow)" d="M572 650V683H773V762"/><path class="pulse" pathLength="100" style="animation-delay:5s" d="M572 650V683H773V762"/></g>
+<g id="route-K-N"><path class="link" marker-end="url(#arrow)" d="M137 836V876H300V908"/><path class="pulse" pathLength="100" style="animation-delay:6s" d="M137 836V876H300V908"/></g>
+<g id="route-L-N"><path class="link" marker-end="url(#arrow)" d="M365 836V866H420V908"/><path class="pulse" pathLength="100" style="animation-delay:6s" d="M365 836V866H420V908"/></g>
+<g id="route-M-N"><path class="link" marker-end="url(#arrow)" d="M591 836V866H540V908"/><path class="pulse" pathLength="100" style="animation-delay:6s" d="M591 836V866H540V908"/></g>
+<g id="route-J-N"><path class="link" marker-end="url(#arrow)" d="M823 836V876H660V908"/><path class="pulse" pathLength="100" style="animation-delay:6s" d="M823 836V876H660V908"/></g>
+<g id="route-N-O"><path class="link" marker-end="url(#arrow)" d="M480 982V1024"/><path class="pulse" pathLength="100" style="animation-delay:7s" d="M480 982V1024"/></g>
+<text x="790" y="537" class="detail" style="paint-order:stroke;stroke:#102d38;stroke-width:6">Missing postcode</text>
+<text x="191" y="726" class="detail" style="paint-order:stroke;stroke:#102d38;stroke-width:6">Small scope</text>
+<text x="339" y="726" class="detail" style="paint-order:stroke;stroke:#102d38;stroke-width:6">Air conditioning</text>
+<text x="601" y="724" class="detail" style="paint-order:stroke;stroke:#102d38;stroke-width:6">Heating / ventilation</text>
+<text x="601" y="746" class="detail" style="paint-order:stroke;stroke:#102d38;stroke-width:6">or mixed</text>
+<text x="748" y="726" class="detail" style="paint-order:stroke;stroke:#102d38;stroke-width:6">Unclear</text>
+<g id="node-A"><rect x="185" y="14" width="590" height="72" rx="12" fill="#0f5257" stroke="#77d4c3"/><text x="480" y="46" class="label">Intake</text><text x="480" y="70" class="detail">Microsoft 365 · Website form · Reception</text></g>
+<g id="node-B"><rect x="295" y="116" width="370" height="72" rx="12" fill="#0f5257" stroke="#77d4c3"/><text x="480" y="148" class="label">Normalise enquiry</text><text x="480" y="172" class="detail">Map inputs to shared fields</text></g>
+<g id="node-C"><rect x="265" y="218" width="430" height="72" rx="12" fill="#0f5257" stroke="#77d4c3"/><text x="480" y="250" class="label">Classify and extract</text><text x="480" y="274" class="detail">Intent · Scope · Postcode</text></g>
+<g id="node-D"><rect x="340" y="320" width="280" height="72" rx="12" fill="#0f5257" stroke="#77d4c3"/><text x="480" y="352" class="label">Message category</text><text x="480" y="376" class="detail">Select operational route</text></g>
+<g id="node-E"><rect x="22" y="438" width="270" height="72" rx="12" fill="#213f4e" stroke="#83a6b8"/><text x="157" y="470" class="label">Non-sales queues</text><text x="157" y="494" class="detail">Marketing · HR / CVs · Tenders</text></g>
+<g id="node-F"><rect x="668" y="438" width="270" height="72" rx="12" fill="#213f4e" stroke="#83a6b8"/><text x="803" y="470" class="label">Service desk</text><text x="803" y="494" class="detail">Existing service request</text></g>
+<g id="node-G"><rect x="325" y="438" width="310" height="72" rx="12" fill="#0f5257" stroke="#77d4c3"/><text x="480" y="470" class="label">New enquiry</text><text x="480" y="494" class="detail">Check 60-mile Leeds radius</text></g>
+<g id="node-H"><rect x="22" y="578" width="270" height="72" rx="12" fill="#213f4e" stroke="#83a6b8"/><text x="157" y="610" class="label">Outside 60 miles</text><text x="157" y="634" class="detail">Prepare polite decline</text></g>
+<g id="node-I"><rect x="320" y="578" width="320" height="72" rx="12" fill="#0f5257" stroke="#77d4c3"/><text x="480" y="610" class="label">In service area</text><text x="480" y="634" class="detail">Scope · Value · Confidence</text></g>
+<g id="node-J"><rect x="704" y="764" width="238" height="72" rx="12" fill="#574422" stroke="#edc475"/><text x="823" y="796" class="label">Human review</text><text x="823" y="820" class="detail">Callum Hughes</text></g>
+<g id="node-K"><rect x="25" y="764" width="224" height="72" rx="12" fill="#213f4e" stroke="#83a6b8"/><text x="137" y="796" class="label">Small works</text><text x="137" y="820" class="detail">Jo Parfitt</text></g>
+<g id="node-L"><rect x="261" y="764" width="208" height="72" rx="12" fill="#213f4e" stroke="#83a6b8"/><text x="365" y="796" class="label">AC estimator</text><text x="365" y="820" class="detail">Dana Whitlock</text></g>
+<g id="node-M"><rect x="482" y="764" width="218" height="72" rx="12" fill="#213f4e" stroke="#83a6b8"/><text x="591" y="796" class="label">Lead estimator</text><text x="591" y="820" class="detail">Marek Zielinski</text></g>
+<g id="node-N"><rect x="225" y="910" width="510" height="72" rx="12" fill="#213f4e" stroke="#83a6b8"/><text x="480" y="942" class="label">Prepare acknowledgement and handoff</text><text x="480" y="966" class="detail">Draft customer reply and internal alert</text></g>
+<g id="node-O"><rect x="235" y="1026" width="490" height="72" rx="12" fill="#213f4e" stroke="#83a6b8"/><text x="480" y="1058" class="label">Proposed integrations</text><text x="480" y="1082" class="detail">Job management record and mobile alert</text></g>
 </svg>
