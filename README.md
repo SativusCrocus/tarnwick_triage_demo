@@ -17,9 +17,9 @@
 
 ## Video walkthrough
 
-<video controls muted playsinline preload="none" width="960" poster="https://raw.githubusercontent.com/SativusCrocus/tarnwick_triage_demo/main/assets/walkthrough.jpg" src="https://raw.githubusercontent.com/SativusCrocus/tarnwick_triage_demo/main/assets/walkthrough.mp4"></video>
+[![Animated inbox preview. Click to play the full silent walkthrough.](./assets/walkthrough-preview.gif)](https://raw.githack.com/SativusCrocus/tarnwick_triage_demo/1f895010202e5b9db3a97b780f08949bc1769e24/index.html#walkthrough)
 
-[Watch the silent walkthrough · 5:13](https://raw.githack.com/SativusCrocus/tarnwick_triage_demo/main/index.html#walkthrough) · [Open MP4](https://raw.githubusercontent.com/SativusCrocus/tarnwick_triage_demo/main/assets/walkthrough.mp4)
+[Watch the silent walkthrough · 5:13](https://raw.githack.com/SativusCrocus/tarnwick_triage_demo/1f895010202e5b9db3a97b780f08949bc1769e24/index.html#walkthrough) · [Open MP4](https://raw.githubusercontent.com/SativusCrocus/tarnwick_triage_demo/main/assets/walkthrough.mp4)
 
 Follow a Leeds quote to its estimator, see an incomplete enquiry reach human review, and try an after-hours acknowledgement.
 
