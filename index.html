@@ -201,6 +201,9 @@
       font-size: 13px;
     }
     textarea { min-height: 70px; resize: vertical; }
+    .walkthrough { margin: 0 0 20px; padding: 12px 16px; background: white; border: 1px solid var(--border); border-radius: 8px; }
+    .walkthrough summary { cursor: pointer; font-weight: 650; color: var(--primary); }
+    .walkthrough video { display: block; width: 100%; max-width: 960px; height: auto; margin: 12px auto 0; background: #102d38; }
   </style>
 </head>
 <body>
@@ -213,6 +216,13 @@
   </header>
 
   <div class="container">
+    <details class="walkthrough" id="walkthrough">
+      <summary>Watch the silent walkthrough · 5 min 13 sec</summary>
+      <video controls muted playsinline preload="none" width="1440" height="900" poster="./assets/walkthrough.jpg" aria-label="Tarnwick sales inbox triage walkthrough">
+        <source src="./assets/walkthrough.mp4" type="video/mp4">
+        <a href="./assets/walkthrough.mp4">Open the MP4 walkthrough</a>
+      </video>
+    </details>
     <div class="kpi-grid" id="kpis"></div>
 
     <div class="layout">
@@ -468,6 +478,13 @@
       `;
     }
 
+    function openLinkedWalkthrough() {
+      if (location.hash === '#walkthrough') {
+        document.getElementById('walkthrough').open = true;
+      }
+    }
+    openLinkedWalkthrough();
+    window.addEventListener('hashchange', openLinkedWalkthrough);
     runTriageAll();
   </script>
 </body>

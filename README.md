@@ -15,6 +15,14 @@
 
 ---
 
+## Video walkthrough
+
+<video controls muted playsinline preload="none" width="960" poster="https://raw.githubusercontent.com/SativusCrocus/tarnwick_triage_demo/main/assets/walkthrough.jpg" src="https://raw.githubusercontent.com/SativusCrocus/tarnwick_triage_demo/main/assets/walkthrough.mp4"></video>
+
+[Watch the silent walkthrough · 5:13](https://raw.githack.com/SativusCrocus/tarnwick_triage_demo/main/index.html#walkthrough) · [Open MP4](https://raw.githubusercontent.com/SativusCrocus/tarnwick_triage_demo/main/assets/walkthrough.mp4)
+
+Follow a Leeds quote to its estimator, see an incomplete enquiry reach human review, and try an after-hours acknowledgement.
+
 ## 01 · The business challenge
 
 Commercial HVAC estimators spend much of their working day on site, not monitoring a shared inbox. Supplier marketing, tenders, job applications and existing service requests compete with genuine sales opportunities.
